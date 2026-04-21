@@ -8,6 +8,7 @@ RESET='\033[0m'
 info() { echo -e "${BOLD}[+] $*${RESET}"; }
 ok()   { echo -e "${GREEN}[✓] $*${RESET}"; }
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VIM_REPO="https://gitlab.inria.fr/mondonna/vim.git"
 
 # --- Paquets officiels ---
@@ -27,6 +28,19 @@ echo "deb https://debian.griffo.io/apt $(lsb_release -sc) main" \
 sudo apt-get update -qq
 sudo apt-get install -y ghostty
 ok "Ghostty installé"
+
+# --- Config Ghostty ---
+info "Configuration de Ghostty..."
+mkdir -p "$HOME/.config/ghostty"
+GHOSTTY_CONF="$HOME/.config/ghostty/config"
+
+if [ -f "$GHOSTTY_CONF" ] && [ ! -L "$GHOSTTY_CONF" ]; then
+    echo "  config existante détectée, sauvegarde → ${GHOSTTY_CONF}.bak"
+    cp "$GHOSTTY_CONF" "${GHOSTTY_CONF}.bak"
+fi
+
+ln -sf "$SCRIPT_DIR/ghostty.config" "$GHOSTTY_CONF"
+ok "Config Ghostty liée (~/.config/ghostty/config → $SCRIPT_DIR/ghostty.config)"
 
 # --- Config vim/neovim ---
 info "Installation de la config vim/neovim..."
